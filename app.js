@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const path = require("path");
+const compression = require("compression");
 
 const authRoutes = require("./routes/auth");
 const departmentRouter = require("./routes/department");
@@ -64,6 +65,7 @@ app.get("/", (req, res) => {
   });
 });
 
+app.use(compression());
 /* =======================
    SERVER
 ======================= */

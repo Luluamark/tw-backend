@@ -225,6 +225,41 @@ const fetchEmployeesByDepId = async (req, res) => {
   }
 };
 
+// Delete Employee
+const deleteEmployee = async (req, res) => {
+  try {
+    const employeeId = req.params.id;
+
+    // 1️⃣ Find employee
+    const employee = await Employee.findById(employeeId);
+    if (!employee) {
+      return res
+        .status(404)
+        .json({ success: false, error: "Employee not found" });
+    }
+
+    // 2️⃣ Delete related data
+    await Salary.deleteMany({ employeeId });
+    await Leave.deleteMany({ employeeId });
+
+    // 3️⃣ Delete user account
+    await User.findByIdAndDelete(employee.userId);
+
+    // 4️⃣ Delete employee
+    await Employee.findByIdAndDelete(employeeId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Employee deleted completely",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      error: "Employee delete failed",
+    });
+  }
+};
+
 /* ===============================
    EXPORTS
 ================================ */
@@ -236,4 +271,5 @@ module.exports = {
   getEmployee,
   updateEmployee,
   fetchEmployeesByDepId,
+  deleteEmployee,
 };
